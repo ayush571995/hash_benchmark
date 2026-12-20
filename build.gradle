@@ -21,9 +21,23 @@ test {
     useJUnitPlatform()
 }
 
+def nativeLib = "-Djava.library.path=${projectDir}/rust/target/release"
+
 jmh {
-    fork = 1
-    iterations = 1
-    warmupIterations = 1
+    // ./gradlew jmh -PjmhInclude=Int64HashBenchmark runs only that class.
+    includes = [project.findProperty('jmhInclude') ?: '.*']
+    jvmArgs = [nativeLib]
+    fork = 2
+    iterations = 5
+    warmupIterations = 3
+    warmup = '1s'
     timeOnIteration = '1s'
+    resultFormat = 'CSV'
+}
+
+// ./gradlew -q checkHashes --args="COUNT_OR_FILE SHARD_BITS GROUPS"
+tasks.register('checkHashes', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'org.example.Check'
+    jvmArgs nativeLib
 }

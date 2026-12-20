@@ -1,0 +1,24 @@
+gxhash hash(0) = 413601a928575a62
+gxhash hash(1) = f25ee9503509ef2b
+gxhash hash(-1) = 15a4b473767706ff
+gxhash hash(42) = 3acb2d6a1ae7372e
+gxhash hash(9223372036854775807) = f938e2cf080d7d22
+gxhash hash(-9223372036854775808) = ece6fbfa02988e85
+gxhash ids=10000000 checksum=80dd6b4fcb5fa308
+gxhash groups=100 smallest=99307 largest=100783
+murmur3 hash(0) = 434b9afe2c3e9543
+murmur3 hash(1) = d3fe46e112f04c44
+murmur3 hash(-1) = b6a86ca16a85a979
+murmur3 hash(42) = 8923f422fe970019
+murmur3 hash(9223372036854775807) = 8f2723eb64c6a7fc
+murmur3 hash(-9223372036854775808) = 1219f798e72ca554
+murmur3 ids=10000000 checksum=b03512080aa247ba
+murmur3 groups=100 smallest=99558 largest=100975
+md5 hash(0) = 008eac3f2b36ea7d
+md5 hash(1) = 3280bececceccd33
+md5 hash(-1) = 6f65bfc5f456cbc2
+md5 hash(42) = 6d6e095844c3bde8
+md5 hash(9223372036854775807) = 3429f8562d43070a
+md5 hash(-9223372036854775808) = a062471a22e54cb6
+md5 ids=10000000 checksum=34faf6e28b45b724
+md5 groups=100 smallest=99136 largest=100774

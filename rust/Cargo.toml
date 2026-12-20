@@ -1,0 +1,17 @@
+[package]
+name = "hashpoc"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+gxhash = "3.5.0"
+murmur3 = "0.6.1"
+md-5 = "0.11.0"
+jni = "0.21.1"
+
+[profile.release]
+lto = true
+codegen-units = 1

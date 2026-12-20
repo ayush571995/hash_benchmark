@@ -42,3 +42,8 @@ bin/
 .DS_Store
 .idea/**
 .idea/gradle.xml
+
+### Rust and benchmark inputs ###
+rust/target/
+results/keys.txt
+results/jmh.log
