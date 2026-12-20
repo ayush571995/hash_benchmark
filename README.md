@@ -4,7 +4,7 @@ Hashes int64 IDs in Rust and Java and reports speed, collisions and how evenly t
 
 ## Which one to use
 
-**Murmur3 is the simplest choice if both Rust and Java need the same hash.** Both have ordinary libraries for it, and it was 5 times faster than MD5 in Java and 56 times faster in Rust.
+**Murmur3 is the simplest choice if both Rust and Java need the same hash.** Both have ordinary libraries for it, and its latency was 5 times lower than MD5 in Java and 10 times lower in Rust.
 
 **GxHash is the fastest**, but Java has to call it through a native Rust library, and it needs a CPU with AES instructions. In Java, hash IDs in batches to get most of its speed.
 
@@ -16,16 +16,28 @@ None of these is suitable for passwords or security.
 
 10 million simulated `AUTO_RANDOM(5)` IDs. Intel Core i5-14600K, WSL2, Java 17, Rust 1.96, one thread, 20 December 2026.
 
-### Speed
+### Latency (ns per hash)
 
-| Hash | Rust, ns per ID | Java, ns per ID | Java, million IDs per second |
-|---|---:|---:|---:|
-| GxHash | 0.45 | 5.82 | 172 |
-| GxHash, batches of 1,024 | not needed | 0.70 | 1,422 |
-| Murmur3 | 1.37 | 14.62 | 68 |
-| MD5 | 77.35 | 73.06 | 14 |
+Time to hash one int64 ID on its own. Lower is better.
 
-This is average time per ID in a tight loop, where the CPU overlaps work on several IDs. A single hash on its own takes longer.
+| Hash | Rust | Java |
+|---|---:|---:|
+| GxHash | **3.84 ns** | **6.00 ns** |
+| Murmur3 | **7.48 ns** | **14.88 ns** |
+| MD5 | **75.79 ns** | **75.86 ns** |
+
+Each hash is the input of the next, so the CPU has to finish one before it starts another. These are averages; a single hash is too short to time separately.
+
+### Bulk speed
+
+Average time per ID when hashing many IDs in a loop, where the CPU can overlap the work.
+
+| Hash | Rust, ns per ID | Rust, million IDs per second | Java, ns per ID | Java, million IDs per second |
+|---|---:|---:|---:|---:|
+| GxHash | 0.43 | 2,299 | 5.77 | 173 |
+| GxHash, batches of 1,024 | not needed | not needed | 0.69 | 1,439 |
+| Murmur3 | 1.38 | 726 | 14.64 | 68 |
+| MD5 | 76.53 | 13 | 72.26 | 14 |
 
 ### Collisions
 
@@ -61,7 +73,7 @@ The full output is in [`results/report.txt`](results/report.txt).
 
 ## Run it
 
-Needs Rust, Java 17, Python 3 and Linux. Takes about 2 minutes.
+Needs Rust, Java 17, Python 3 and Linux. Takes about 3 minutes.
 
 ```bash
 ./run.sh

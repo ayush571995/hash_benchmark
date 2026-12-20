@@ -47,10 +47,13 @@ RUST=rust/target/release/hashpoc
   cp build/results/jmh/results.csv results/speed-java.csv
   python3 - <<'PY'
 import csv
-rows = [("rust " + n, float(v)) for n, v in csv.reader(open("results/speed-rust.csv"))]
-rows += [("java " + r["Benchmark"].split(".")[-1], float(r["Score"])) for r in csv.DictReader(open("results/speed-java.csv"))]
-print(f"{'':20}{'ns per ID':>12}{'million IDs/s':>16}")
-for name, ns in rows:
-    print(f"{name:20}{ns:12.2f}{1000 / ns:16.0f}")
+rows = {"rust " + n: (float(lat), float(bulk)) for n, lat, bulk in csv.reader(open("results/speed-rust.csv"))}
+java = {r["Benchmark"].split(".")[-1]: float(r["Score"]) for r in csv.DictReader(open("results/speed-java.csv"))}
+for n in ("gxhash", "murmur3", "md5"):
+    rows["java " + n] = (java[n + "Latency"], java[n])
+rows["java gxhash batch"] = (None, java["gxhashBatch"])
+print(f"{'':20}{'latency, ns':>13}{'bulk, ns per ID':>18}{'bulk, million IDs/s':>22}")
+for name, (lat, bulk) in rows.items():
+    print(f"{name:20}{'-' if lat is None else format(lat, '.2f'):>13}{bulk:18.2f}{1000 / bulk:22.0f}")
 PY
 } | tee results/report.txt

@@ -1,4 +1,4 @@
-//! bench: ns per hash. check: values to compare with Java. collisions: expected and actual collisions.
+//! bench: name, latency ns, bulk ns. check: values to compare with Java. collisions: expected and actual collisions.
 use hashpoc::{auto_random, gx, md5, murmur};
 use std::hint::black_box;
 use std::time::{Duration, Instant};
@@ -16,23 +16,39 @@ fn load_ids(source: &str, shard_bits: &str) -> Vec<i64> {
     text.lines().map(|l| l.trim().parse().unwrap_or_else(|_| panic!("not an int64: {l:?}"))).collect()
 }
 
-fn bench(name: &str, ids: &[i64], f: impl Fn(i64) -> u64) {
+/// Median ns per hash. `run(rounds)` must do rounds * 1024 hashes.
+fn measure(run: impl Fn(u32)) -> f64 {
     let time = |rounds: u32| {
         let t = Instant::now();
-        for _ in 0..rounds {
-            for &id in ids {
-                black_box(f(black_box(id)));
-            }
-        }
+        run(rounds);
         t.elapsed()
     };
     let mut rounds = 1;
     while time(rounds) < Duration::from_millis(500) {
         rounds *= 2;
     }
-    let mut ns: Vec<f64> = (0..9).map(|_| time(rounds).as_nanos() as f64 / (rounds as f64 * ids.len() as f64)).collect();
+    let mut ns: Vec<f64> = (0..9).map(|_| time(rounds).as_nanos() as f64 / (rounds as f64 * 1024.0)).collect();
     ns.sort_by(f64::total_cmp);
-    println!("{name},{:.3}", ns[4]);
+    ns[4]
+}
+
+fn bench(name: &str, ids: &[i64; 1024], f: impl Fn(i64) -> u64) {
+    // Each hash is the input of the next, so the CPU cannot overlap them.
+    let latency = measure(|rounds| {
+        let mut x = black_box(ids[0]);
+        for _ in 0..rounds as u64 * 1024 {
+            x = f(x) as i64;
+        }
+        black_box(x);
+    });
+    let bulk = measure(|rounds| {
+        for _ in 0..rounds {
+            for &id in ids {
+                black_box(f(black_box(id)));
+            }
+        }
+    });
+    println!("{name},{latency:.3},{bulk:.3}");
 }
 
 fn check(ids: &[i64], groups: u64) {
@@ -98,7 +114,7 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         ["bench"] => {
-            let ids: Vec<i64> = (0..1024).map(|i| auto_random(i * 1000, 5)).collect();
+            let ids: [i64; 1024] = std::array::from_fn(|i| auto_random(i as u64 * 1000, 5));
             bench("gxhash", &ids, gx);
             bench("murmur3", &ids, murmur);
             bench("md5", &ids, md5);

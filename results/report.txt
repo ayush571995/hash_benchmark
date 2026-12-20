@@ -26,11 +26,11 @@ Chance of at least one collision, for any good hash:
     10000000000     100.00%      93.35%    1.5e-17%
 
 == Speed, one thread
-                       ns per ID   million IDs/s
-rust gxhash                 0.45            2217
-rust murmur3                1.37             729
-rust md5                   77.35              13
-java gxhash                 5.82             172
-java gxhashBatch            0.70            1422
-java md5                   73.06              14
-java murmur3               14.62              68
+                      latency, ns   bulk, ns per ID   bulk, million IDs/s
+rust gxhash                  3.84              0.43                  2299
+rust murmur3                 7.48              1.38                   726
+rust md5                    75.79             76.53                    13
+java gxhash                  6.00              5.77                   173
+java murmur3                14.88             14.64                    68
+java md5                    75.86             72.26                    14
+java gxhash batch               -              0.69                  1439

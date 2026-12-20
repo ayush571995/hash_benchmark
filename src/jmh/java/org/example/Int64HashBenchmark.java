@@ -40,4 +40,27 @@ public class Int64HashBenchmark {
     public void md5(Blackhole b) {
         for (long id : ids) b.consume(Int64Hashes.md5(id));
     }
+
+    // Latency: each hash is the input of the next, so the CPU cannot overlap them.
+
+    @Benchmark
+    public long gxhashLatency() {
+        long x = ids[0];
+        for (int i = 0; i < IDS; i++) x = Int64Hashes.gx(x);
+        return x;
+    }
+
+    @Benchmark
+    public long murmur3Latency() {
+        long x = ids[0];
+        for (int i = 0; i < IDS; i++) x = Int64Hashes.murmur(x);
+        return x;
+    }
+
+    @Benchmark
+    public long md5Latency() {
+        long x = ids[0];
+        for (int i = 0; i < IDS; i++) x = Int64Hashes.md5(x);
+        return x;
+    }
 }
