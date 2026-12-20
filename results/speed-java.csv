@@ -1,0 +1,5 @@
+"Benchmark","Mode","Threads","Samples","Score","Score Error (99.9%)","Unit"
+"org.example.Int64HashBenchmark.gxhash","avgt",1,10,5.815798,0.050388,"ns/op"
+"org.example.Int64HashBenchmark.gxhashBatch","avgt",1,10,0.703114,0.012309,"ns/op"
+"org.example.Int64HashBenchmark.md5","avgt",1,10,73.057586,0.963367,"ns/op"
+"org.example.Int64HashBenchmark.murmur3","avgt",1,10,14.616558,0.120304,"ns/op"

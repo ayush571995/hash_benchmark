@@ -1,0 +1,36 @@
+== Do Rust and Java give the same hashes?
+Yes, all identical.
+
+== Group split
+gxhash groups=100 smallest=99307 largest=100783
+murmur3 groups=100 smallest=99558 largest=100975
+md5 groups=100 smallest=99136 largest=100774
+
+== Collisions
+hash      bits          ids     expected   actual  chance of at least 1
+gxhash      32     10000000        11633    11790               100.00%
+gxhash      64     10000000       2.7e-6        0               2.7e-4%
+murmur3     32     10000000        11633    11735               100.00%
+murmur3     64     10000000       2.7e-6        0               2.7e-4%
+md5         32     10000000        11633    11784               100.00%
+md5         64     10000000       2.7e-6        0               2.7e-4%
+
+Chance of at least one collision, for any good hash:
+            ids      32-bit      64-bit     128-bit
+          10000       1.16%    2.7e-10%    1.5e-29%
+        1000000     100.00%     2.7e-6%    1.5e-25%
+       10000000     100.00%     2.7e-4%    1.5e-23%
+      100000000     100.00%       0.03%    1.5e-21%
+      500000000     100.00%       0.68%    3.7e-20%
+     1000000000     100.00%       2.67%    1.5e-19%
+    10000000000     100.00%      93.35%    1.5e-17%
+
+== Speed, one thread
+                       ns per ID   million IDs/s
+rust gxhash                 0.45            2217
+rust murmur3                1.37             729
+rust md5                   77.35              13
+java gxhash                 5.82             172
+java gxhashBatch            0.70            1422
+java md5                   73.06              14
+java murmur3               14.62              68
